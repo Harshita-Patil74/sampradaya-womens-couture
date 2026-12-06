@@ -1,0 +1,18 @@
+:root {
+  font-family: Inter, "Segoe UI", sans-serif;
+  color: #29201d;
+  background: #faf5ec;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  --burgundy:#430a0b; --wine:#6b171a; --deep:#2d0709; --rani:#d94683;
+  --emerald:#155b40; --sage:#849b78; --soft-sage:#e7e9df;
+  --gold:#c5a15b; --champagne:#e8d5a8; --ivory:#faf5ec; --blush:#f5e5eb;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:82px}
+body{margin:0;min-width:320px;background:var(--ivory)}
+button,input,textarea,select{font:inherit}
+button,a{-webkit-tap-highlight-color:transparent}
+img{display:block;max-width:100%}
+a{color:inherit}
