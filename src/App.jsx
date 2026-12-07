@@ -1,10 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
-import { ArrowLeft, ArrowRight, ArrowUp, ChevronRight, Menu, X, MapPin, CalendarDays, Sparkles } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ArrowUp, ChevronRight, Menu, X, MapPin, CalendarDays, Sparkles, Phone, MessageCircle, Navigation2, Clock } from 'lucide-react'
 import { brand, images, boutiqueDirectionsUrl } from './data/siteConfig'
 import BoutiqueMap from './components/BoutiqueMap'
 import Hero from './components/Hero'
 import './App.css'
+
+const PHONE = '07947445659'
+const WHATSAPP_NUMBER = '917947445659'
+const MAPS_URL = 'https://www.google.com/maps/search/?api=1&query=Indira+Nagar+1st+Stage+Bangalore'
+
+const OPENING_HOURS = 'Mon - Sat: 10:30 AM - 8:30 PM | Sun: 11:30 AM - 8:30 PM'
 
 const ANNOUNCEMENT_MESSAGES = [
   'VISIT THE SAMPRADAYA SHOP',
@@ -32,6 +38,41 @@ function AnnouncementStrip() {
       <div className="announcement-track" style={{ animationPlayState: paused ? 'paused' : 'running' }}>
         {items}
       </div>
+    </div>
+  )
+}
+
+function FloatingContact() {
+  return (
+    <div className="floating-contact" aria-label="Quick contact options">
+      <a
+        className="floating-btn floating-btn-location"
+        href={MAPS_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Find us on Google Maps"
+        title="Find us on Google Maps"
+      >
+        <Navigation2 size={24} aria-hidden="true" />
+      </a>
+      <a
+        className="floating-btn floating-btn-call"
+        href={`tel:${PHONE}`}
+        aria-label="Call us"
+        title="Call us"
+      >
+        <Phone size={24} aria-hidden="true" />
+      </a>
+      <a
+        className="floating-btn floating-btn-whatsapp"
+        href={`https://wa.me/${WHATSAPP_NUMBER}?text=Hello%20Sampradaya%2C%20I%20would%20like%20to%20know%20more%20about%20your%20collections`}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Chat on WhatsApp"
+        title="Chat on WhatsApp"
+      >
+        <MessageCircle size={24} aria-hidden="true" />
+      </a>
     </div>
   )
 }
@@ -113,6 +154,7 @@ function Logo({shouldReduceMotion}) {
 function App() {
   const [menuOpen,setMenuOpen]=useState(false)
   const [scrolled,setScrolled]=useState(false)
+  const [showBackToTop,setShowBackToTop]=useState(false)
   const [formStatus,setFormStatus]=useState('')
   const [activeSection,setActiveSection]=useState('home')
   const [boutiqueIndex,setBoutiqueIndex]=useState(1)
@@ -122,8 +164,42 @@ function App() {
   const [craftIndex,setCraftIndex]=useState(1)
   const craftResetting=useRef(false)
   const craftPaused=useRef(false)
+  const menuRef=useRef(null)
 
-  useEffect(()=>{const onScroll=()=>setScrolled(window.scrollY>80);onScroll();window.addEventListener('scroll',onScroll,{passive:true});return()=>window.removeEventListener('scroll',onScroll)},[])
+  useEffect(()=>{
+    const onScroll=()=>{
+      setScrolled(window.scrollY>80)
+      setShowBackToTop(window.scrollY>400)
+    }
+    onScroll()
+    window.addEventListener('scroll',onScroll,{passive:true})
+    return()=>window.removeEventListener('scroll',onScroll)
+  },[])
+
+  useEffect(()=>{
+    if(menuOpen){
+      document.body.style.overflow='hidden'
+      document.body.style.touchAction='none'
+    }else{
+      document.body.style.overflow=''
+      document.body.style.touchAction=''
+    }
+    return()=>{
+      document.body.style.overflow=''
+      document.body.style.touchAction=''
+    }
+  },[menuOpen])
+
+  useEffect(()=>{
+    const handleKeyDown=(e)=>{
+      if(e.key==='Escape' && menuOpen){
+        setMenuOpen(false)
+      }
+    }
+    window.addEventListener('keydown',handleKeyDown)
+    return()=>window.removeEventListener('keydown',handleKeyDown)
+  },[menuOpen])
+
   useEffect(()=>{const timer=window.setInterval(()=>{if(!boutiquePaused.current)setBoutiqueIndex(c=>c+1)},4000);return()=>window.clearInterval(timer)},[])
   useEffect(()=>{
     if(boutiqueIndex===4){
@@ -148,18 +224,46 @@ function App() {
 
   const navItems=[['Home','home'],['Our Story','story'],['Collections','collections'],['Craftsmanship','craftsmanship'],['Contact','contact']]
 
+  const handleMenuToggle=()=>{
+    setMenuOpen(prev=>!prev)
+  }
+
+  const closeMenu=()=>{
+    setMenuOpen(false)
+  }
+
   return <>
     <div className="site-header-wrapper">
       <AnnouncementStrip />
-      <header className={`site-header ${scrolled?'scrolled':''}`}>
+      <header className={`site-header ${scrolled?'scrolled':''} ${menuOpen?'menu-open':''}`} ref={menuRef}>
         <Logo shouldReduceMotion={shouldReduceMotion} />
         <nav className={menuOpen?'open':''} aria-label="Main navigation">
-        {navItems.map(([label,id])=><a key={id} href={`#${id}`} className={activeSection===id?'active':''} onClick={()=>setMenuOpen(false)}>{label}</a>)}
-        <a className="nav-enquire" href="#contact" onClick={()=>setMenuOpen(false)}>Enquire Now</a>
-      </nav>
-      <button className="menu-toggle" type="button" aria-label="Toggle menu" onClick={()=>setMenuOpen(o=>!o)}>{menuOpen?<X/>:<Menu/>}</button>
-    </header>
+          {navItems.map(([label,id])=><a key={id} href={`#${id}`} className={activeSection===id?'active':''} onClick={closeMenu}>{label}</a>)}
+          <a className="nav-enquire" href="#contact" onClick={closeMenu}>Enquire Now</a>
+        </nav>
+        <button
+          className="menu-toggle"
+          type="button"
+          aria-label={menuOpen?'Close menu':'Open menu'}
+          aria-expanded={menuOpen}
+          onClick={handleMenuToggle}
+        >
+          {menuOpen?<X size={24}/>:<Menu size={24}/>}
+        </button>
+      </header>
     </div>
+
+    {menuOpen && (
+      <motion.div
+        className="menu-backdrop"
+        initial={{opacity:0}}
+        animate={{opacity:1}}
+        exit={{opacity:0}}
+        transition={{duration:0.2}}
+        onClick={closeMenu}
+        aria-hidden="true"
+      />
+    )}
 
     <main>
       <Hero />
@@ -334,9 +438,50 @@ function App() {
       </section>
     </main>
 
-    <footer><div className="footer-main"><div className="footer-brand"><div className="brand-mark footer-mark"><span>S</span><b>SAMPRADAYA</b><small>WOMEN'S COUTURE</small></div><p>A curated world of Indian handloom, sarees, ethnic wear and bespoke couture from Indiranagar, Bengaluru.</p></div><div><h3>Explore</h3><a href="#story">Our Story</a><a href="#collections">Collections</a><a href="#tailoring">Custom Tailoring</a></div><div><h3>Collections</h3><a href="#collections">Silk Sarees</a><a href="#collections">Bridal Wear</a><a href="#collections">Ethnic Wear</a><a href="#collections">Designer Suits</a></div><div className="footer-visit"><h3>Visit</h3><p>{brand.address}</p><a href="#contact">Enquire Now</a><BoutiqueMap className="footer-map"/></div></div><div className="footer-bottom"><p>© {new Date().getFullYear()} {brand.name}. All rights reserved.</p><div><a href={brand.instagram} target="_blank" rel="noreferrer">Instagram</a><a href={brand.facebook} target="_blank" rel="noreferrer">Facebook</a></div></div></footer>
-
-    {scrolled&&<button className="back-to-top" type="button" aria-label="Back to top" onClick={()=>window.scrollTo({top:0,behavior:'smooth'})}><ArrowUp/></button>}
+    <footer>
+      <div className="footer-main">
+        <div className="footer-brand">
+          <div className="brand-mark footer-mark"><span>S</span><b>SAMPRADAYA</b><small>WOMEN'S COUTURE</small></div>
+          <p>A curated world of Indian handloom, sarees, ethnic wear and bespoke couture from Indiranagar, Bengaluru.</p>
+        </div>
+        <div>
+          <h3>Explore</h3>
+          <a href="#story">Our Story</a>
+          <a href="#collections">Collections</a>
+          <a href="#tailoring">Custom Tailoring</a>
+        </div>
+        <div>
+          <h3>Collections</h3>
+          <a href="#collections">Silk Sarees</a>
+          <a href="#collections">Bridal Wear</a>
+          <a href="#collections">Ethnic Wear</a>
+          <a href="#collections">Designer Suits</a>
+        </div>
+        <div className="footer-visit">
+          <h3>Visit</h3>
+          <p>{brand.address}</p>
+          <div className="footer-hours">
+            <Clock size={20} aria-hidden="true" />
+            <span>{OPENING_HOURS}</span>
+          </div>
+          <a href="#contact">Enquire Now</a>
+          <BoutiqueMap className="footer-map"/>
+        </div>
+      </div>
+      <div className="footer-bottom">
+        <p>© {new Date().getFullYear()} {brand.name}. All rights reserved.</p>
+        <div className="footer-social">
+          <a href={brand.instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="footer-social-btn">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+          </a>
+          <a href={brand.facebook} target="_blank" rel="noopener noreferrer" aria-label="Facebook" className="footer-social-btn">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+          </a>
+        </div>
+      </div>
+    </footer>
+    <FloatingContact />
+    {showBackToTop && <button className="back-to-top" type="button" aria-label="Back to top" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}><ArrowUp /></button>}
   </>
 }
 

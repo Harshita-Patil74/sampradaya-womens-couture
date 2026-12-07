@@ -30,6 +30,8 @@ A curated boutique website for Indian handloom sarees, ethnic wear, bespoke tail
 - Interactive Leaflet map (OpenStreetMap) in footer with verified boutique marker
 - Craftsmanship image carousel with automatic sliding, navigation arrows and indicators
 - **Two-layer header:** Announcement strip (marquee) + transparent navbar overlaying hero; solid maroon background on scroll
+- **Floating contact buttons:** Fixed Location / Call / WhatsApp buttons (bottom-right), visible on all pages
+- **Footer bottom bar:** Copyright + social links (Instagram, Facebook) with gold hover
 
 ## Color Palette
 
@@ -163,9 +165,9 @@ The header consists of two layers, fixed at the top of the page (`position: fixe
 ### 1. Announcement Strip (top)
 - **Height:** 40px desktop / 32px mobile
 - **Background:** `var(--champagne)` (`#e8d5a8`)
-- **Text:** Dark brown `--deep` (`#2d0709`), uppercase, 12px/11px, letter-spacing 0.2em, Georgia
+- **Text:** Dark brown `--deep` (`#2d0709`), uppercase, 12px/11px, letter-spacing 0.2em, Georgia, vertically centered via flexbox
 - **Content:** Seamless right-to-left marquee (30s linear infinite), pauses on hover
-- **Messages:** Defined in `ANNOUNCEMENT_MESSAGES` array in `App.jsx` (e.g., "VISIT THE SAMPRADAYA SHOP", "WOMEN'S COUTURE, HANDCRAFTED WITH TRADITION", etc.), separated by ✦ diamonds
+- **Messages:** Defined in `ANNOUNCEMENT_MESSAGES` array in `App.jsx` (e.g., "VISIT THE SAMPRADAYA SHOP", "WOMEN'S COUTURE, HANDCRAFTED WITH TRADITION", etc.), separated by gold ✦ diamonds (`var(--gold)` / `#c5a15b`)
 - **Bottom border:** `1px solid rgba(42,31,28,0.15)`
 
 ### 2. Navbar (below strip)
@@ -185,6 +187,94 @@ A dark gradient at the top of the hero ensures nav text/logo readability over th
 }
 ```
 Hero content `padding-top: calc(var(--total-header-h) + 32px)` clears the fixed header.
+
+## Footer Structure
+
+The footer consists of two parts:
+
+### 1. Main Footer Grid (4 columns)
+- **Grid:** `1.6fr 1fr 1fr 1.2fr` with `gap: 60px`, padding `65px 7.5% 50px`
+- **Columns:**
+  1. **Brand** — S / SAMPRADAYA / WOMEN'S COUTURE mark + description
+  2. **Explore** — Our Story, Collections, Custom Tailoring
+  3. **Collections** — Silk Sarees, Bridal Wear, Ethnic Wear, Designer Suits
+  4. **Visit** — Building No. 505/2 address + "Enquire Now" link + Leaflet map
+- **Headings:** Sentence case ("Explore", "Collections", "Visit"), Georgia serif, 20px, gold/cream (`var(--champagne)`), no uppercase/letter-spacing
+- **Links:** 12px, cream (`rgba(255,255,255,.78)`), gold hover
+
+### 2. Bottom Bar (`.footer-bottom`)
+- **Layout:** `display: flex; justify-content: space-between; align-items: center; padding: 28px 7.5% 0; border-top: 1px solid rgba(232,213,168,0.15)`
+- **Left:** Copyright — "© 2026 Sampradaya Women's Couture. All rights reserved." (14px, cream)
+- **Right:** Social links — Instagram + Facebook side-by-side, 24px gap, 14px, cream, gold hover, `target="_blank" rel="noopener noreferrer"`
+- **Mobile:** Stacked, centered, 12px gap
+
+## Floating Contact Buttons
+
+Fixed at bottom-right (`right: 20px; bottom: 24px; z-index: 999`), visible on all pages:
+- **Location** (maroon `#4a0d14`) → Google Maps (new tab)
+- **Call** (blue `#0a5cff`) → `tel:07947445659`
+- **WhatsApp** (green `#25D366`) → `wa.me/917947445659` with prefilled message (new tab)
+- **Style:** 56px/50px circles, cream border, shadow, hover `scale(1.08)`, lucide-react icons
+
+## Back-to-Top Button
+
+- **Position:** Above floating buttons (`right: 20px; bottom: 94px`), 52px diameter, maroon bg, cream arrow
+- **Visibility:** Shows only after 400px scroll
+- **Mobile:** 48px/44px, adjusted bottom positions with safe-area-inset
+
+## Mobile Responsiveness (≤820px)
+
+The site is fully responsive with breakpoints at 1100px, 820px, and 560px:
+
+### Header & Navigation
+- **Consistent heights:** Announcement strip 32px + Navbar 64px = 96px total (`--total-header-h: 96px`)
+- **Hamburger menu:** Fixed right, 44×44px touch target, lucide-react Menu/X icon, `aria-label`/`aria-expanded`, cream icon on maroon
+- **Menu panel:** Full-width drawer below header (`top: 96px`), solid maroon (`var(--burgundy)`), framer-motion slide-down (0.25s)
+- **Menu links:** 18px, uppercase, letter-spacing 0.12em, 18px vertical padding, thin dividers, stacked vertically
+- **ENQUIRE NOW:** Full-width outline button at bottom of menu panel
+- **Accessibility:** Body scroll lock when open, closes on link tap/outside tap/Escape key, backdrop overlay
+- **Navbar background:** Transparent over hero; solid maroon when menu open or scrolled >80px
+
+### Announcement Strip
+- 32px height, 11px text, vertically centered via flexbox, gold ✦ separators, seamless marquee
+
+### Hero Carousel
+- **Height:** `100svh` (not `100vh`) so mobile browser bars don't cut content
+- **Headlines:** `clamp(28px,8vw,36px)` mobile, `clamp(32px,7vw,42px)` tablet, white-space: normal
+- **Description:** 15px mobile, 1.6 line-height
+- **Buttons:** Full-width stacked (12px gap), 48px+ touch targets, 16px font-size
+- **Progress bars:** 40-48px wide, 3-4px tall, reachable
+- **Arrows:** 40-44px touch targets
+- **Content padding:** Clears fixed header via `calc(var(--total-header-h) + 32px)`
+
+### Sections (Story, Collections, Tailoring, Craftsmanship, Bridal, Gallery, Testimonials, Contact, Appointment)
+- **Single column** below 820px (2-col grids for collection cards/gallery on phones)
+- **Section padding:** ~56px horizontal (20px/16px mobile)
+- **Headings:** `clamp(30px,8vw,40px)` mobile, `clamp(36px,7vw,48px)` tablet
+- **Images:** `width:100%`, `aspect-ratio`/`object-fit:cover`, no horizontal overflow
+- **Gallery lightbox:** Fits screen, large close button (not implemented in this version)
+- **Craftsmanship carousel:** 44px tappable arrows, swipe-friendly track
+
+### Forms (Appointment)
+- **Full-width fields**, 16px font-size (prevents iOS zoom), 48px+ tall inputs/buttons
+- **Request Appointment:** Primary button style, full-width, 18px padding, 16px font
+
+### Footer
+- **4 columns → 1 column** (Explore + Collections side-by-side on tablet)
+- **32-40px gaps** between stacked columns
+- **Leaflet map:** Full width, 260px tall, `touch-action:none` to prevent scroll trapping
+- **Bottom bar:** Copyright above, Instagram + Facebook below, centered, 12px gap
+
+### Floating Buttons & Back-to-Top
+- **Floating buttons:** 48-50px mobile, 10-12px gap, `bottom: calc(12px + env(safe-area-inset-bottom))`
+- **Back-to-top:** Positioned above floating stack via calculated offset (`bottom: calc(160px + env(safe-area-inset-bottom))` mobile), 44-48px
+- **Safe areas:** All fixed positioning uses `env(safe-area-inset-bottom)` for notched devices
+
+### General
+- **Viewport meta:** `width=device-width, initial-scale=1` present
+- **Touch targets:** ≥44px (WCAG AA)
+- **No hover-only interactions:** All hover states have `:active`/focus equivalents
+- **Overflow prevention:** `body{overflow-x:hidden}` + real cause fixes (no element >100vw)
 
 ## Getting Started
 

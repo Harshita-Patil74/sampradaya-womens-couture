@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
-import { ArrowLeft, ArrowRight } from 'lucide-react'
 
-const SLIDE_DURATION = 2000
+const SLIDE_DURATION = 4000
 
 const slides = [
   {
@@ -47,9 +46,9 @@ export default function Hero() {
   const total = slides.length
   const slide = slides[index]
 
-  const next = () => setIndex((i) => (i + 1) % total)
-  const prev = () => setIndex((i) => (i - 1 + total) % total)
   const goTo = (i) => setIndex(i)
+
+  const next = () => setIndex((i) => (i + 1) % total)
 
   const clearTimer = () => {
     if (timerRef.current) {
@@ -92,11 +91,6 @@ export default function Hero() {
     startTimer()
   }
 
-  const handleArrowClick = (fn) => {
-    fn()
-    startTimer()
-  }
-
   return (
     <section id="home" className="hero"
       role="region"
@@ -117,7 +111,7 @@ export default function Hero() {
             exit={{ opacity: 0 }}
             transition={{
               opacity: { duration: 0.7, ease: 'easeOut' },
-              scale: { duration: reducedMotion ? 0.01 : 2.4, ease: 'easeOut' },
+              scale: { duration: reducedMotion ? 0.01 : 4.4, ease: 'easeOut' },
             }}
           />
         </AnimatePresence>
@@ -247,14 +241,6 @@ export default function Hero() {
               style={{ width: i === index ? '100%' : i < index ? '100%' : '0%' }}
             />
           ))}
-        </div>
-        <div className="hero-arrows">
-          <button className="hero-arrow prev" type="button" aria-label="Previous slide" onClick={() => handleArrowClick(prev)}>
-            <ArrowLeft size={16} />
-          </button>
-          <button className="hero-arrow next" type="button" aria-label="Next slide" onClick={() => handleArrowClick(next)}>
-            <ArrowRight size={16} />
-          </button>
         </div>
       </div>
     </section>
